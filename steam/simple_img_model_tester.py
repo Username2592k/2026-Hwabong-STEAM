@@ -3,8 +3,8 @@ import cv2
 import numpy as np
 
 # 1. 아까 설정한 이미지 크기 변수 (동일하게 맞춰야 합니다)
-WIDTH = 640
-HEIGHT = 480
+WIDTH = 320
+HEIGHT = 240
 
 # 2. 저장했던 Keras 모델 불러오기
 model_path = "line_bbox_model.keras"
@@ -28,7 +28,7 @@ while cap.isOpened():
         break
 
     # OpenCV는 기본적으로 BGR 순서이므로, 모델 학습에 쓰인 RGB 순서로 변경합니다.
-    rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    rgb_frame = cv2.cvtColor(frame, cv2.IMREAD_GRAYSCALE)
 
     # 원본 해상도 기억해두기 (나중에 화면에 사각형을 그릴 때 필요합니다)
     orig_h, orig_w, _ = frame.shape

@@ -15,8 +15,8 @@ channel_data = {
 HOST = "0.0.0.0"
 PORT = 5000
 
-IMG_WIDTH = 160
-IMG_HEIGHT = 120
+IMG_WIDTH = 320
+IMG_HEIGHT = 240
 IMG_DIR = "taken_img"
 
 def decode_rgb565_to_png(binary_image: bytes) -> str:
