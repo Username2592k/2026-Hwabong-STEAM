@@ -19,7 +19,7 @@ IMG_WIDTH = 320
 IMG_HEIGHT = 240
 IMG_DIR = "taken_img"
 
-def decode_rgb565_to_png(binary_image: bytes) -> str:
+def decode_rgb565_to_png(binary_image: bytes) -> Image:
     """
     RGB565(빅엔디안, ESP32-CAM 포맷) 바이너리를 PNG로 변환/저장
     """
@@ -43,11 +43,16 @@ def decode_rgb565_to_png(binary_image: bytes) -> str:
     rgb_image = np.stack([r, g, b], axis=-1).reshape(IMG_HEIGHT, IMG_WIDTH, 3)
     img = Image.fromarray(rgb_image, mode="RGB")
 
-    filename = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ".png"
-    filepath = os.path.join(IMG_DIR, filename)
-    img.save(filepath)
-    return filepath
+def decode_grayscale_to_png(binary_image: bytes) -> Image:
+    """
+    Grayscale(1 byte per pixel) 바이너리를 PNG로 변환/저장
+    """
+    os.makedirs(IMG_DIR, exist_ok=True)
 
+    raw_data = np.frombuffer(binary_image, dtype=np.uint8)
+    gray_image = raw_data.reshape(IMG_HEIGHT, IMG_WIDTH)  # 1채널이므로 바로 reshape
+
+    img = Image.fromarray(gray_image, mode="L")
 
 async def handle_upload(websocket, binary_image: bytes):
     """
@@ -60,19 +65,17 @@ async def handle_upload(websocket, binary_image: bytes):
     channel_data["1"].append(binary_image)
     print(f"[WRITE] 데이터 수신 성공! Length: {len(binary_image)}")
 
-    expected_len = IMG_WIDTH * IMG_HEIGHT * 2
+    expected_len = IMG_WIDTH * IMG_HEIGHT
     if len(binary_image) != expected_len:
         print(f"[경고] 예상 크기({expected_len})와 실제 크기({len(binary_image)})가 다릅니다.")
 
     try:
-        filepath = decode_rgb565_to_png(binary_image)
-        print(f"이미지 저장 완료: {filepath}")
+        img = decode_grayscale_to_png(binary_image)
         await websocket.send(filepath)
     except Exception as e:
         print(f"[오류] RGB565 디코딩 실패: {e}")
         print("팁: 아두이노 해상도 설정과 파이썬의 WIDTH, HEIGHT 값이 일치하는지 확인하세요.")
         await websocket.send(str(len(channel_data["1"])))
-
 
 async def handle_read(websocket, message: str):
     """
@@ -113,7 +116,6 @@ async def handle_read(websocket, message: str):
 
     await websocket.send(json.dumps(response_json))
 
-
 async def handler(websocket):
     print("[연결] 클라이언트 접속:", websocket.remote_address)
     try:
@@ -126,7 +128,6 @@ async def handler(websocket):
         pass
     finally:
         print("[연결 종료] 클라이언트 접속 해제:", websocket.remote_address)
-
 
 async def main():
     async with serve(handler, HOST, PORT, max_size=2 * 1024 * 1024):
