@@ -98,35 +98,3 @@ def process_single_image(image_path, model):
         cv2.circle(vis_img, (target_x, target_y), 7, (0, 0, 255), -1)
 
     return steering_angle, speed, mask, vis_img
-
-
-# ==========================================
-# 3. 실행 예시
-# ==========================================
-# 테스트할 이미지 파일 경로 지정 후 실행
-if __name__ == "__main__":
-    steering_angle, speed, mask, vis_img = process_single_image("test_lane_image.png", model)
-
-    # 화면에 텍스트 출력
-    cv2.putText(
-        vis_img,
-        f"Steer: {steering_angle:.1f} deg | Speed: {speed}",
-        (10, 30),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.7,
-        (0, 255, 255),
-        2,
-    )
-
-    # 결과 터미널 출력
-    print("====================================")
-    print(f"이미지: {image_path}")
-    print(f"생성된 조향각(Steering Angle): {steering_angle:.2f}°")
-    print(f"추천 속도(Speed): {speed}")
-    print("====================================")
-
-    # 이미지 출력 (아무 키나 누르면 창이 닫힘)
-    cv2.imshow("Segmentation Mask", mask)
-    cv2.imshow("Result Image", vis_img)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
